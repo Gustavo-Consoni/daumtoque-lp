@@ -29,6 +29,8 @@
 .theme-pro { --accent: #38bdf8; --accent-2: #818cf8; }   /* Cartão Profissional */
 .theme-food { --accent: #fbbf24; --accent-2: #fb923c; }  /* Cardápio Digital */
 .theme-wedding { --accent: #e9c48f; --accent-2: #f5a3c7; } /* Convite de Casamento */
+.theme-loyalty { --accent: #34d399; --accent-2: #a3e635; } /* Cartão Fidelidade */
+.hub-option.theme-wedding { --accent: #d98a5b; --accent-2: #ec4887; } /* no bloco do hub, os tons pastel ficam apagados */
 
 /* ───────────── Liquid glass ─────────────
    Vidro translúcido com desfoque e saturação do fundo, brilho no topo,
@@ -95,6 +97,24 @@
   0% { transform: translate3d(0, 0, 0) rotate(0deg); }
   50% { transform: translate3d(4%, -3%, 0) rotate(8deg); }
   100% { transform: translate3d(-3%, 4%, 0) rotate(-6deg); }
+}
+
+@keyframes tap-card {
+  0% { opacity: 0; transform: translate(9rem, 3rem) rotate(22deg); }
+  4% { opacity: 1; }
+  10%, 13% { opacity: 1; transform: rotate(8deg); }
+  18%, 28% { opacity: 1; transform: translate(4.5rem, 2rem) rotate(14deg); }
+  33%, 100% { opacity: 0; transform: translate(9rem, 3rem) rotate(22deg); }
+}
+@keyframes tap-screen {
+  0%, 10% { opacity: 0; transform: scale(0.94); }
+  13%, 30% { opacity: 1; transform: none; }
+  33%, 100% { opacity: 0; transform: none; }
+}
+@keyframes tap-ring {
+  0%, 28% { opacity: 0; transform: scale(0.4); }
+  32% { opacity: 0.9; }
+  60%, 100% { opacity: 0; transform: scale(1.5); }
 }
 
 @layer components {
@@ -179,6 +199,23 @@
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 60px -18px rgb(0 0 0 / 0.85);
   }
 
+  /* Avisos ao redor do cartão no topo das páginas: nunca ficam em cima dele.
+     Telas estreitas: um acima e outro abaixo. A partir de 1280px: nas laterais,
+     medidos do centro (metade do cartão inclinado + respiro) */
+  .hero-note { gap: 0.75rem; padding: 0.75rem 1rem; white-space: nowrap; }
+  .hero-note-left { top: 0; left: 0; }
+  .hero-note-right { right: 0; bottom: 0; }
+  @media (min-width: 80rem) {
+    .hero-note { gap: 0.5rem; padding-inline: 0.75rem; }
+    .hero-note-left { top: 27%; right: calc(50% + 8.25rem); left: auto; }
+    .hero-note-right { bottom: 27%; left: calc(50% + 8.25rem); right: auto; }
+  }
+  @media (min-width: 1400px) {
+    .hero-note { gap: 0.75rem; padding-inline: 1rem; }
+    .hero-note-left { right: calc(50% + 9.5rem); }
+    .hero-note-right { left: calc(50% + 9.5rem); }
+  }
+
   /* Celular ilustrativo */
   .phone {
     @apply relative w-60 shrink-0 overflow-hidden rounded-[2.6rem] border-[9px] border-zinc-800 bg-zinc-900 shadow-2xl shadow-black/60 ring-1 ring-white/10;
@@ -196,6 +233,48 @@
     border-radius: 9999px;
     background: black;
   }
+
+  /* Hub: demonstração do toque. Os 3 cartões se revezam (--i), 4s cada */
+  .tap-demo {
+    @apply relative -mx-6 overflow-hidden lg:mx-0;
+    height: clamp(10rem, 36svh, 20rem);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .tap-stage { @apply absolute top-2 left-1/2 w-60 origin-top; transform: translateX(-66%) scale(0.8); }
+  .tap-screen { position: absolute; inset: 0; opacity: 0; animation: tap-screen 12s calc(var(--i) * 4s) infinite backwards; }
+  .tap-card { position: absolute; top: 5.5rem; left: 9.5rem; width: 9.5rem; opacity: 0; animation: tap-card 12s calc(var(--i) * 4s) infinite backwards; }
+  .tap-ring { position: absolute; top: 5.5rem; left: 7rem; width: 13rem; aspect-ratio: 1; border-radius: 9999px; border: 2px solid var(--accent-2); opacity: 0; animation: tap-ring 4s infinite backwards; }
+  @media (min-width: 64rem) {
+    .tap-demo { height: 34rem; overflow: visible; mask-image: none; }
+    .tap-stage { transform: translateX(-65%) scale(1.05); }
+  }
+
+  /* Hub: opção de modalidade. Bloco na cor da modalidade, texto à esquerda e cartão inteiro à direita */
+  .hub-option {
+    @apply flex items-center gap-4 overflow-hidden rounded-3xl py-3.5 pr-5 pl-5 text-sm leading-normal text-white/80 transition duration-300 hover:-translate-y-1 lg:min-h-72 lg:gap-8 lg:rounded-[1.75rem] lg:px-9 lg:py-6 lg:text-base;
+    background: linear-gradient(115deg, color-mix(in oklab, var(--accent) 30%, #0c0c0f), color-mix(in oklab, color-mix(in oklab, var(--accent), var(--accent-2)) 62%, #0c0c0f));
+  }
+  .hub-option:target { @apply scroll-mt-28 outline-2 outline-white/60; }  /* veio pelo link do menu */
+  .hub-text { @apply flex min-w-0 flex-1 flex-col self-stretch py-1.5 lg:py-3; }
+  .hub-name { @apply mb-1 font-display text-xl font-semibold text-white lg:mb-2.5 lg:text-3xl; }
+  .hub-price { @apply mt-auto pt-3 whitespace-nowrap lg:text-sm; }
+  .hub-price strong { @apply font-display text-base font-semibold text-white lg:text-xl; }
+  .hub-card { @apply w-27 shrink-0 rotate-6 transition duration-300 lg:w-38; }
+  .hub-option:hover .hub-card { @apply rotate-0; }
+
+  /* Cartão Fidelidade desenhado em CSS: as medidas em cqw acompanham a largura */
+  .loyalty-card {
+    @apply relative overflow-hidden text-center font-display text-white;
+    container-type: inline-size;
+    background: radial-gradient(120% 70% at 50% 0%, #10b981, #065f46 55%, #022c22);
+  }
+  .loyalty-card > * { position: absolute; inset-inline: 8cqw; }
+  .loyalty-card small { top: 13cqw; font-size: 6cqw; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.75; }
+  .loyalty-card b { top: 24cqw; font-size: 11.5cqw; font-weight: 600; }
+  .loyalty-card .stamps { top: 51cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5cqw; inset-inline: 15cqw; }
+  .loyalty-card i { aspect-ratio: 1; border-radius: 50%; border: 0.9cqw dashed rgb(255 255 255 / 0.45); }
+  .loyalty-card i.on { border: 0; background: #ecfdf5 radial-gradient(circle, #059669 32%, transparent 34%); }
+  .loyalty-card em { bottom: 12cqw; font-size: 6.8cqw; line-height: 1.35; font-style: normal; opacity: 0.85; }
 
   /* Perguntas frequentes */
   .faq { @apply glass p-6 transition open:border-accent/30 open:bg-white/6; }
@@ -216,7 +295,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .js .reveal { opacity: 1; transform: none; transition: none; }
-  .animate-float, .animate-wave, body::before { animation: none; }
+  .animate-float, .animate-wave, body::before, .tap-card, .tap-screen, .tap-ring { animation: none; }
+  .tap-card[style="--i:0"] { transform: translate(4.5rem, 2rem) rotate(14deg); }
+  .tap-card[style="--i:0"], .tap-screen[style="--i:0"] { opacity: 1; }
 }
 
 /* Cabeçalho flutuante de vidro: fica mais denso depois de rolar */
